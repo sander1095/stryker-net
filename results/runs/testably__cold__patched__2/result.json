@@ -1,0 +1,49 @@
+{
+  "run_id": "testably__cold__patched__2",
+  "project": "testably",
+  "scenario": "cold",
+  "variant": "patched",
+  "rep": 2,
+  "exit_code": 1,
+  "restore_s": 3.184395799999038,
+  "prebuild_s": 0.0,
+  "stryker_wall_s": 51.82494850000148,
+  "phases": {
+    "analysis": 7.444302,
+    "build": 43.917854,
+    "tests_and_mutation": 0.067973,
+    "build_end_found": true,
+    "builds_started": 3,
+    "builds_succeeded": 3,
+    "skipped_build": false,
+    "no_build_output_missing": false,
+    "expected_discovery_failure": true
+  },
+  "intermediate_assemblies_rewritten": {
+    "Tests/Testably.Abstractions.Testing.Tests/obj/Debug/net10.0/Testably.Abstractions.Testing.Tests.dll": null,
+    "Source/Testably.Abstractions.Testing/obj/Debug/net10.0/Testably.Abstractions.Testing.dll": null
+  },
+  "tool": "patched",
+  "tool_commit": "b5346032a2deb0f3c02eff8c2a82b459ea57a7ac",
+  "stryker_args": [
+    "--config-file",
+    "C:\\projects\\Personal\\stryker-build-perf\\harness\\testably-stryker-config.json",
+    "--test-runner",
+    "mtp",
+    "--mutate",
+    "**/Testably.Abstractions.Testing/Helpers/FileModeHelper.cs",
+    "--skip-version-check",
+    "--log-to-file",
+    "-r",
+    "json",
+    "-r",
+    "cleartext",
+    "-O",
+    "C:\\projects\\Personal\\stryker-build-perf\\results\\runs\\testably__cold__patched__2\\stryker"
+  ],
+  "fingerprint": "103201f2bac75fec1211ba174d70a016c4b41635b0ff4466e1476b72ab4fc870",
+  "mutant_status_counts": null,
+  "mutant_statuses": null,
+  "finished_at": "2026-12-04T15:30:00",
+  "valid": true
+}

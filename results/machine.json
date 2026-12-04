@@ -1,0 +1,20 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "cpu_count": 32,
+  "dotnet_sdks": [
+    "3.1.426 [C:\\Program Files\\dotnet\\sdk]",
+    "6.0.428 [C:\\Program Files\\dotnet\\sdk]",
+    "8.0.428 [C:\\Program Files\\dotnet\\sdk]",
+    "9.0.124 [C:\\Program Files\\dotnet\\sdk]",
+    "9.0.321 [C:\\Program Files\\dotnet\\sdk]",
+    "10.0.100-rc.2.25502.107 [C:\\Program Files\\dotnet\\sdk]",
+    "10.0.402 [C:\\Program Files\\dotnet\\sdk]",
+    "10.0.404 [C:\\Program Files\\dotnet\\sdk]",
+    "11.0.100 [C:\\Program Files\\dotnet\\sdk]"
+  ],
+  "tools": {
+    "baseline": "9902949df03ef10c3fe9206fd940a41d4709e4d9",
+    "patched": "b5346032a2deb0f3c02eff8c2a82b459ea57a7ac"
+  }
+}

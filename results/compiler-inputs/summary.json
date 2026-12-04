@@ -1,0 +1,485 @@
+{
+  "polly": {
+    "exit_codes": {
+      "baseline": 0,
+      "patched": 0,
+      "patched+no-build": 0
+    },
+    "wall_s": {
+      "baseline": 54.3,
+      "patched": 50.7,
+      "patched+no-build": 48.1
+    },
+    "mutants": 348,
+    "statuses_equal_patched": true,
+    "statuses_equal_no_build": true,
+    "compiler_input_diff": [
+      {
+        "key": [
+          "Polly.Core.Tests.csproj",
+          ""
+        ],
+        "sources": 0,
+        "references": 0,
+        "command_args": 0
+      },
+      {
+        "key": [
+          "Polly.Core.Tests.csproj",
+          "net10.0"
+        ],
+        "sources": 160,
+        "references": 215,
+        "command_args": 421
+      },
+      {
+        "key": [
+          "Polly.Core.Tests.csproj",
+          "net11.0"
+        ],
+        "sources": 160,
+        "references": 220,
+        "command_args": 426
+      },
+      {
+        "key": [
+          "Polly.Core.Tests.csproj",
+          "net481"
+        ],
+        "sources": 160,
+        "references": 179,
+        "command_args": 374
+      },
+      {
+        "key": [
+          "Polly.Core.csproj",
+          ""
+        ],
+        "sources": 0,
+        "references": 0,
+        "command_args": 0
+      },
+      {
+        "key": [
+          "Polly.Core.csproj",
+          "net10.0"
+        ],
+        "sources": 178,
+        "references": 167,
+        "command_args": 393
+      },
+      {
+        "key": [
+          "Polly.Core.csproj",
+          "net462"
+        ],
+        "sources": 187,
+        "references": 17,
+        "command_args": 240
+      },
+      {
+        "key": [
+          "Polly.Core.csproj",
+          "net472"
+        ],
+        "sources": 187,
+        "references": 17,
+        "command_args": 240
+      },
+      {
+        "key": [
+          "Polly.Core.csproj",
+          "net6.0"
+        ],
+        "sources": 179,
+        "references": 161,
+        "command_args": 380
+      },
+      {
+        "key": [
+          "Polly.Core.csproj",
+          "net8.0"
+        ],
+        "sources": 179,
+        "references": 163,
+        "command_args": 389
+      },
+      {
+        "key": [
+          "Polly.Core.csproj",
+          "netstandard2.0"
+        ],
+        "sources": 187,
+        "references": 118,
+        "command_args": 336
+      },
+      {
+        "key": [
+          "Polly.TestUtils.csproj",
+          ""
+        ],
+        "sources": 0,
+        "references": 0,
+        "command_args": 0
+      },
+      {
+        "key": [
+          "Polly.TestUtils.csproj",
+          "net10.0"
+        ],
+        "sources": 16,
+        "references": 177,
+        "command_args": 237
+      },
+      {
+        "key": [
+          "Polly.TestUtils.csproj",
+          "net11.0"
+        ],
+        "sources": 16,
+        "references": 182,
+        "command_args": 242
+      },
+      {
+        "key": [
+          "Polly.TestUtils.csproj",
+          "net481"
+        ],
+        "sources": 16,
+        "references": 32,
+        "command_args": 79
+      },
+      {
+        "key": [
+          "Polly.Testing.csproj",
+          ""
+        ],
+        "sources": 0,
+        "references": 0,
+        "command_args": 0
+      },
+      {
+        "key": [
+          "Polly.Testing.csproj",
+          "net10.0"
+        ],
+        "sources": 7,
+        "references": 168,
+        "command_args": 221
+      },
+      {
+        "key": [
+          "Polly.Testing.csproj",
+          "net8.0"
+        ],
+        "sources": 7,
+        "references": 164,
+        "command_args": 216
+      },
+      {
+        "key": [
+          "Polly.Testing.csproj",
+          "netstandard2.0"
+        ],
+        "sources": 7,
+        "references": 119,
+        "command_args": 157
+      }
+    ]
+  },
+  "testably": {
+    "exit_codes": {
+      "baseline": 1,
+      "patched": 1,
+      "patched+no-build": 1
+    },
+    "wall_s": {
+      "baseline": 30.7,
+      "patched": 15.1,
+      "patched+no-build": 14.2
+    },
+    "mutants": 0,
+    "statuses_equal_patched": false,
+    "statuses_equal_no_build": false,
+    "compiler_input_diff": [
+      {
+        "key": [
+          "Testably.Abstractions.TestHelpers.csproj",
+          ""
+        ],
+        "sources": 0,
+        "references": 0,
+        "command_args": 0
+      },
+      {
+        "key": [
+          "Testably.Abstractions.TestHelpers.csproj",
+          "net10.0"
+        ],
+        "sources": 86,
+        "references": 198,
+        "command_args": 337
+      },
+      {
+        "key": [
+          "Testably.Abstractions.TestHelpers.csproj",
+          "net11.0"
+        ],
+        "sources": 28,
+        "references": 207,
+        "command_args": 290
+      },
+      {
+        "key": [
+          "Testably.Abstractions.TestHelpers.csproj",
+          "net48"
+        ],
+        "sources": 291,
+        "references": 164,
+        "command_args": 499
+      },
+      {
+        "key": [
+          "Testably.Abstractions.TestHelpers.csproj",
+          "net8.0"
+        ],
+        "sources": 145,
+        "references": 199,
+        "command_args": 396
+      },
+      {
+        "key": [
+          "Testably.Abstractions.TestHelpers.csproj",
+          "net9.0"
+        ],
+        "sources": 107,
+        "references": 199,
+        "command_args": 358
+      },
+      {
+        "key": [
+          "Testably.Abstractions.TestHelpers.csproj",
+          "netstandard2.0"
+        ],
+        "sources": 292,
+        "references": 161,
+        "command_args": 492
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.Tests.csproj",
+          ""
+        ],
+        "sources": 0,
+        "references": 0,
+        "command_args": 0
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.Tests.csproj",
+          "net10.0"
+        ],
+        "sources": 170,
+        "references": 199,
+        "command_args": 427,
+        "command_missing_in_patched": [
+          "/resource:TestResources\\SubResource\\SubResourceFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.SubResource.SubResourceFile1.txt",
+          "/resource:TestResources\\TestFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile1.txt",
+          "/resource:TestResources\\TestFile2.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile2.txt",
+          "/resource:obj\\Debug\\net10.0\\Testably.Abstractions.Testing.Tests.Properties.Resources.resources"
+        ],
+        "command_extra_in_patched": []
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.Tests.csproj",
+          "net11.0"
+        ],
+        "sources": 112,
+        "references": 208,
+        "command_args": 380,
+        "command_missing_in_patched": [
+          "/resource:TestResources\\SubResource\\SubResourceFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.SubResource.SubResourceFile1.txt",
+          "/resource:TestResources\\TestFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile1.txt",
+          "/resource:TestResources\\TestFile2.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile2.txt",
+          "/resource:obj\\Debug\\net11.0\\Testably.Abstractions.Testing.Tests.Properties.Resources.resources"
+        ],
+        "command_extra_in_patched": []
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.Tests.csproj",
+          "net48"
+        ],
+        "sources": 375,
+        "references": 165,
+        "command_args": 590,
+        "command_missing_in_patched": [
+          "/resource:TestResources\\SubResource\\SubResourceFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.SubResource.SubResourceFile1.txt",
+          "/resource:TestResources\\TestFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile1.txt",
+          "/resource:TestResources\\TestFile2.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile2.txt",
+          "/resource:obj\\Debug\\net48\\Testably.Abstractions.Testing.Tests.Properties.Resources.resources"
+        ],
+        "command_extra_in_patched": []
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.Tests.csproj",
+          "net8.0"
+        ],
+        "sources": 229,
+        "references": 200,
+        "command_args": 486,
+        "command_missing_in_patched": [
+          "/resource:TestResources\\SubResource\\SubResourceFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.SubResource.SubResourceFile1.txt",
+          "/resource:TestResources\\TestFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile1.txt",
+          "/resource:TestResources\\TestFile2.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile2.txt",
+          "/resource:obj\\Debug\\net8.0\\Testably.Abstractions.Testing.Tests.Properties.Resources.resources"
+        ],
+        "command_extra_in_patched": []
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.Tests.csproj",
+          "net9.0"
+        ],
+        "sources": 191,
+        "references": 200,
+        "command_args": 448,
+        "command_missing_in_patched": [
+          "/resource:TestResources\\SubResource\\SubResourceFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.SubResource.SubResourceFile1.txt",
+          "/resource:TestResources\\TestFile1.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile1.txt",
+          "/resource:TestResources\\TestFile2.txt,Testably.Abstractions.Testing.Tests.TestResources.TestFile2.txt",
+          "/resource:obj\\Debug\\net9.0\\Testably.Abstractions.Testing.Tests.Properties.Resources.resources"
+        ],
+        "command_extra_in_patched": []
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.csproj",
+          ""
+        ],
+        "sources": 0,
+        "references": 0,
+        "command_args": 0
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.csproj",
+          "net10.0"
+        ],
+        "sources": 156,
+        "references": 169,
+        "command_args": 371
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.csproj",
+          "net11.0"
+        ],
+        "sources": 156,
+        "references": 178,
+        "command_args": 382
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.csproj",
+          "net6.0"
+        ],
+        "sources": 156,
+        "references": 162,
+        "command_args": 356
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.csproj",
+          "net8.0"
+        ],
+        "sources": 156,
+        "references": 169,
+        "command_args": 370
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.csproj",
+          "net9.0"
+        ],
+        "sources": 156,
+        "references": 170,
+        "command_args": 371
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.csproj",
+          "netstandard2.0"
+        ],
+        "sources": 167,
+        "references": 124,
+        "command_args": 320
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Testing.csproj",
+          "netstandard2.1"
+        ],
+        "sources": 158,
+        "references": 127,
+        "command_args": 315
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Tests.csproj",
+          ""
+        ],
+        "sources": 0,
+        "references": 0,
+        "command_args": 0
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Tests.csproj",
+          "net10.0"
+        ],
+        "sources": 277,
+        "references": 199,
+        "command_args": 530
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Tests.csproj",
+          "net11.0"
+        ],
+        "sources": 219,
+        "references": 208,
+        "command_args": 483
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Tests.csproj",
+          "net48"
+        ],
+        "sources": 482,
+        "references": 165,
+        "command_args": 693
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Tests.csproj",
+          "net8.0"
+        ],
+        "sources": 336,
+        "references": 200,
+        "command_args": 589
+      },
+      {
+        "key": [
+          "Testably.Abstractions.Tests.csproj",
+          "net9.0"
+        ],
+        "sources": 298,
+        "references": 200,
+        "command_args": 551
+      }
+    ]
+  }
+}

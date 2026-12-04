@@ -1,0 +1,39 @@
+{
+  "stryker-config": {
+    "test-projects": [
+      "C:\\projects\\Personal\\stryker-build-perf\\repos\\Testably.Abstractions\\Tests\\Testably.Abstractions.Testing.Tests\\Testably.Abstractions.Testing.Tests.csproj",
+      "C:\\projects\\Personal\\stryker-build-perf\\repos\\Testably.Abstractions\\Tests\\Testably.Abstractions.Tests\\Testably.Abstractions.Tests.csproj"
+    ],
+    "project": "C:\\projects\\Personal\\stryker-build-perf\\repos\\Testably.Abstractions\\Source\\Testably.Abstractions.Testing\\Testably.Abstractions.Testing.csproj",
+    "target-framework": "net10.0",
+    "since": {
+      "target": "main",
+      "enabled": false,
+      "ignore-changes-in": [
+        "**/.github/**/*.*"
+      ]
+    },
+    "reporters": [
+      "html",
+      "progress",
+      "cleartext"
+    ],
+    "mutation-level": "Advanced",
+    "mutate": [
+      "!**/Testably.Abstractions.Testing/Helpers/EnumerationOptionsHelper.cs",
+      "!**/Testably.Abstractions.Testing/Helpers/ExceptionFactory.cs",
+      "!**/Testably.Abstractions.Testing/Helpers/Execute.cs",
+      "!**/Testably.Abstractions.Testing/FileSystemInitializer/DirectoryCleaner.cs"
+    ],
+    "ignore-methods": [
+      "ExceptionFactory.*",
+      "InMemoryLocation.Equals",
+      "Testably.Abstractions.Testing.Helpers.Execute.*On*",
+      "ValidateDriveLetter",
+      "CreateDummyEncryptionAlgorithm",
+      "ThrowCommonExceptionsIfPathIsInvalid",
+      "System.Threading.Thread.Sleep",
+      "Debug.Assert"
+    ]
+  }
+}

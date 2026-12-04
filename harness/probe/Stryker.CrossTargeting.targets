@@ -1,0 +1,9 @@
+<Project>
+  <!-- Outer (cross-targeting) build of a multi-targeted project has no Compile target: dispatch Compile to every inner build. -->
+  <Target Name="Compile" DependsOnTargets="_StrykerSetInnerCompileTarget;DispatchToInnerBuilds" />
+  <Target Name="_StrykerSetInnerCompileTarget">
+    <PropertyGroup>
+      <InnerTargets>Compile</InnerTargets>
+    </PropertyGroup>
+  </Target>
+</Project>
