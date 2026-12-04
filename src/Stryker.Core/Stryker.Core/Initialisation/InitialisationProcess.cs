@@ -8,6 +8,7 @@ using Stryker.Abstractions.Options;
 using Stryker.Abstractions.Testing;
 using Stryker.Core.MutationTest;
 using Stryker.Core.ProjectComponents.SourceProjects;
+using Stryker.Core.ProjectComponents.TestProjects;
 using Stryker.Utilities.Buildalyzer;
 
 namespace Stryker.Core.Initialisation;
@@ -68,13 +69,61 @@ public class InitialisationProcess(
     /// <inheritdoc/>
     public void BuildProjects(IStrykerOptions options, RelatedSourceProjectsInfo projects)
     {
-        // ensure test projects are built
-        projects.BuildTestProjects(_initialBuildProcess);
+        if (options.NoBuild)
+        {
+            _logger.LogInformation("Skipping initial build (no-build). Using existing build output.");
+            EnsureBuildOutputIsAvailable(projects);
+        }
+        else
+        {
+            // ensure test projects are built
+            projects.BuildTestProjects(_initialBuildProcess);
+        }
         // perform post build update (to capture some content files in C# project for example)
         foreach (var project in projects.SourceProjectInfos)
         {
             project.OnProjectBuilt?.Invoke();
         }
+    }
+
+    /// <summary>
+    /// With no-build, the user is responsible for the build. Fail early with an actionable message when
+    /// the output Stryker relies on is missing, and warn when it looks older than the sources.
+    /// </summary>
+    private void EnsureBuildOutputIsAvailable(RelatedSourceProjectsInfo projects)
+    {
+        var fileSystem = _inputFileResolver.FileSystem;
+        var missingFiles = new List<string>();
+        foreach (var project in projects.SourceProjectInfos)
+        {
+            var sourceProject = project.AnalyzerResult;
+            var requiredFiles = project.TestProjectsInfo.AnalyzerResults
+                .SelectMany(testProject => new[] { testProject.GetAssemblyPath(), TestProjectsInfo.GetInjectionFilePath(testProject, sourceProject) })
+                .Concat(sourceProject.References);
+            missingFiles.AddRange(requiredFiles.Where(file => !fileSystem.File.Exists(file)));
+
+            var newestSource = sourceProject.SourceFiles.Where(fileSystem.File.Exists)
+                .Select(fileSystem.File.GetLastWriteTimeUtc).DefaultIfEmpty(DateTime.MinValue).Max();
+            foreach (var testProject in project.TestProjectsInfo.AnalyzerResults)
+            {
+                var injectionPath = TestProjectsInfo.GetInjectionFilePath(testProject, sourceProject);
+                if (fileSystem.File.Exists(injectionPath) && fileSystem.File.GetLastWriteTimeUtc(injectionPath) < newestSource)
+                {
+                    _logger.LogWarning("no-build: {Assembly} is older than the source files of {ProjectFilePath}. The build output may be stale.",
+                        injectionPath, sourceProject.ProjectFilePath);
+                }
+            }
+        }
+
+        if (missingFiles.Count == 0)
+        {
+            return;
+        }
+
+        var distinctMissingFiles = missingFiles.Distinct().ToList();
+        throw new InputException(
+            "The no-build option is set but the build output is missing. Build the projects first using the same configuration, platform and target framework, or remove the no-build option.",
+            $"Missing files ({distinctMissingFiles.Count}):{Environment.NewLine}{string.Join(Environment.NewLine, distinctMissingFiles.Take(20))}");
     }
 
     public async Task<IReadOnlyCollection<MutationTestInput>> GetMutationTestInputsAsync(IStrykerOptions options,

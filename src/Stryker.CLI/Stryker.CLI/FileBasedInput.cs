@@ -101,6 +101,9 @@ public class FileBasedInput : IExtraData
     [JsonPropertyName("break-on-initial-test-failure")]
     public bool? BreakOnInitialTestFailure { get; init; }
 
+    [JsonPropertyName("no-build")]
+    public bool? NoBuild { get; init; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement> ExtraData { get; init; }
 }

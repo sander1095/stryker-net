@@ -324,6 +324,41 @@ public class InitialisationProcessTests : TestBase
         new([], TestIdentifierList.NoTest(), TestIdentifierList.NoTest(), TestIdentifierList.NoTest(), string.Empty, [], TimeSpan.Zero);
 
     [TestMethod]
+    public void BuildProjects_WithNoBuild_ShouldSkipInitialBuildWhenOutputExists()
+    {
+        var project = CreateTestProject("Project.csproj");
+        var projectBuiltCalled = false;
+        project.OnProjectBuilt = () => projectBuiltCalled = true;
+        var testProject = project.TestProjectsInfo.AnalyzerResults.Single();
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddFile(testProject.GetAssemblyPath(), new MockFileData(string.Empty));
+        fileSystem.AddFile(TestProjectsInfo.GetInjectionFilePath(testProject, project.AnalyzerResult), new MockFileData(string.Empty));
+        var inputFileResolverMock = new Mock<IInputFileResolver>();
+        inputFileResolverMock.SetupGet(x => x.FileSystem).Returns(fileSystem);
+        var target = new InitialisationProcess(inputFileResolverMock.Object, new Mock<IInitialBuildProcess>(MockBehavior.Strict).Object,
+            Mock.Of<IInitialTestProcess>(), Mock.Of<ILogger<InitialisationProcess>>());
+
+        target.BuildProjects(new StrykerOptions { NoBuild = true }, new RelatedSourceProjectsInfo(null, [project]));
+
+        projectBuiltCalled.ShouldBeTrue();
+    }
+
+    [TestMethod]
+    public void BuildProjects_WithNoBuild_ShouldThrowWhenOutputIsMissing()
+    {
+        var project = CreateTestProject("Project.csproj");
+        var inputFileResolverMock = new Mock<IInputFileResolver>();
+        inputFileResolverMock.SetupGet(x => x.FileSystem).Returns(new MockFileSystem());
+        var target = new InitialisationProcess(inputFileResolverMock.Object, new Mock<IInitialBuildProcess>(MockBehavior.Strict).Object,
+            Mock.Of<IInitialTestProcess>(), Mock.Of<ILogger<InitialisationProcess>>());
+
+        var exception = Should.Throw<InputException>(() =>
+            target.BuildProjects(new StrykerOptions { NoBuild = true }, new RelatedSourceProjectsInfo(null, [project])));
+
+        exception.Details.ShouldContain(project.TestProjectsInfo.AnalyzerResults.Single().GetAssemblyPath());
+    }
+
+    [TestMethod]
     public void InitialisationProcess_ShouldCallNeededResolvers()
     {
         var inputFileResolverMock = new Mock<IInputFileResolver>(MockBehavior.Strict);

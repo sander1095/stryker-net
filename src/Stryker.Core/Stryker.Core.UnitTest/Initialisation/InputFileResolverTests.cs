@@ -1449,6 +1449,58 @@ using System.Reflection;
     }
 
     [TestMethod]
+    public void ShouldAnalyzeWithCompileTargetToKeepBuildOutput()
+    {
+        var fileSystem = new MockFileSystem(new Dictionary<string, MockFileData>
+        {
+            { _sourceProjectFilePath, new MockFileData(_defaultTestProjectFileContents)},
+            { Path.Combine(_sourcePath, "source.cs"), new MockFileData(_sourceFile)},
+            { _testProjectFilePath, new MockFileData(_defaultTestProjectFileContents)},
+        });
+        var sourceProjectManagerMock = SourceProjectAnalyzerMock(_sourceProjectFilePath, fileSystem.AllFiles.Where(s => s.EndsWith(".cs")).ToArray());
+        var testProjectManagerMock = TestProjectAnalyzerMock(_testProjectFilePath, _sourceProjectFilePath, ["netcoreapp2.1"]);
+        BuildBuildAnalyzerMock(new Dictionary<string, IProjectAnalyzer>
+        {
+            { "MyProject", sourceProjectManagerMock.Object },
+            { "MyProject.UnitTests", testProjectManagerMock.Object }
+        });
+        var target = BuildTestResolver(fileSystem);
+
+        target.ResolveSourceProjectInfos(new StrykerOptions { ProjectPath = _testPath });
+
+        sourceProjectManagerMock.Verify(x => x.Build(It.Is<EnvironmentOptions>(env =>
+            env.TargetsToBuild.SequenceEqual(new[] { "Compile" }) && env.GlobalProperties.ContainsKey("NonExistentFile"))), Times.Once);
+        sourceProjectManagerMock.Verify(x => x.Build(It.Is<EnvironmentOptions>(env => env.TargetsToBuild.Contains("Clean"))), Times.Never);
+    }
+
+    [TestMethod]
+    public void ShouldFallBackToCleanBuildAnalysisWhenProjectIsNotRestored()
+    {
+        var fileSystem = new MockFileSystem(new Dictionary<string, MockFileData>
+        {
+            { _sourceProjectFilePath, new MockFileData(_defaultTestProjectFileContents)},
+            { Path.Combine(_sourcePath, "source.cs"), new MockFileData(_sourceFile)},
+            { _testProjectFilePath, new MockFileData(_defaultTestProjectFileContents)},
+        });
+        var properties = GetSourceProjectDefaultProperties();
+        properties["ProjectAssetsFile"] = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "project.assets.json");
+        var sourceProjectManagerMock = BuildProjectAnalyzerMock(_sourceProjectFilePath, fileSystem.AllFiles.Where(s => s.EndsWith(".cs")).ToArray(),
+            properties, [], [DefaultFramework]);
+        var testProjectManagerMock = TestProjectAnalyzerMock(_testProjectFilePath, _sourceProjectFilePath, ["netcoreapp2.1"]);
+        BuildBuildAnalyzerMock(new Dictionary<string, IProjectAnalyzer>
+        {
+            { "MyProject", sourceProjectManagerMock.Object },
+            { "MyProject.UnitTests", testProjectManagerMock.Object }
+        });
+        var target = BuildTestResolver(fileSystem);
+
+        target.ResolveSourceProjectInfos(new StrykerOptions { ProjectPath = _testPath });
+
+        sourceProjectManagerMock.Verify(x => x.Build(It.Is<EnvironmentOptions>(env =>
+            env.TargetsToBuild.SequenceEqual(new[] { "Clean", "Build" }) && !env.GlobalProperties.ContainsKey("NonExistentFile"))), Times.Once);
+    }
+
+    [TestMethod]
     public void ShouldNotSetPlatformOnBuildalyzerWhenNotSpecified()
     {
         // Arrange

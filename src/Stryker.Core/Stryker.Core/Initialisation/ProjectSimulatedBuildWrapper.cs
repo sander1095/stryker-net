@@ -26,6 +26,7 @@ public class ProjectSimulatedBuildWrapper
     private readonly StringWriter _buildLogger;
     private string[] _targetFrameworks=[];
     private const string solutiondir = "SolutionDir";
+    private const string NonExistentFileProperty = "NonExistentFile";
 
     public ProjectSimulatedBuildWrapper(IBuildalyzerProvider buildalyzerProvider,
         string projectFile,
@@ -75,11 +76,46 @@ public class ProjectSimulatedBuildWrapper
             _projectsTracker.RestoreSolution(AnalyzerLastResults);
             withRestore = false;
         }
+        var useLegacyTargets = withRestore || forceFramework;
+        AnalyzerLastResults = RunAnalysis(withRestore, forceFramework, useLegacyTargets);
+        if (!useLegacyTargets && !IsCompleteCompileAnalysis(AnalyzerLastResults))
+        {
+            _logger.LogDebug("Analysis of {ProjectFilePath} using the Compile target was incomplete, retrying with the Clean;Build targets.", ProjectFileName);
+            AnalyzerLastResults = RunAnalysis(withRestore, forceFramework, useLegacyTargets: true);
+        }
+
+        InitializeTargetFrameworks();
+        return AnalyzerLastResults;
+    }
+
+    /// <summary>
+    /// A design-time Compile reports success on a project that has not been restored, silently dropping its
+    /// package references. Clean;Build fails instead, which triggers the existing retry-with-restore logic.
+    /// </summary>
+    private static bool IsCompleteCompileAnalysis(IAnalyzerResults results) =>
+        results.Any(result => result.Succeeded) && results.All(result =>
+        {
+            var assetsFile = result.GetProperty("ProjectAssetsFile");
+            return string.IsNullOrEmpty(assetsFile) || File.Exists(assetsFile);
+        });
+
+    private IAnalyzerResults RunAnalysis(bool withRestore, bool forceFramework, bool useLegacyTargets)
+    {
         _buildLogger.GetStringBuilder().Clear();
         var env = new EnvironmentOptions
         {
             Restore = withRestore
         };
+        if (!useLegacyTargets)
+        {
+            // Buildalyzer's default Clean;Build targets delete the existing build output, which forces
+            // the initial build to recompile everything. Compile is all the analysis needs (it is what
+            // Visual Studio design-time builds and MSBuildWorkspace use). NonExistentFile makes
+            // CoreCompile always out of date so Csc still reports its command line on up-to-date projects.
+            env.TargetsToBuild.Clear();
+            env.TargetsToBuild.Add("Compile");
+            env.GlobalProperties[NonExistentFileProperty] = Path.Combine("__NonExistentSubDir__", "__NonExistentFile__");
+        }
         if (!string.IsNullOrEmpty(_msBuildPath))
         {
             // we need to forward this path to buildalyzer
@@ -94,9 +130,34 @@ public class ProjectSimulatedBuildWrapper
             env.GlobalProperties["Platform"] = _platform;
         }
 
-        AnalyzerLastResults = forceFramework ? _analyzer.Build(_framework, env) : _analyzer.Build(env);
-        InitializeTargetFrameworks();
-        return AnalyzerLastResults;
+        if (forceFramework)
+        {
+            return _analyzer.Build(_framework, env);
+        }
+
+        // The Compile target only exists in the inner (per framework) build of a multi-targeted project,
+        // so schedule one inner build per framework instead of an outer build.
+        var projectFileTargetFrameworks = _analyzer.ProjectFile.TargetFrameworks;
+        if (useLegacyTargets)
+        {
+            return _analyzer.Build(env);
+        }
+        if (projectFileTargetFrameworks.Length > 1)
+        {
+            return _analyzer.Build(projectFileTargetFrameworks, env);
+        }
+
+        var results = _analyzer.Build(env);
+        if (results.Any(result => result.Succeeded))
+        {
+            return results;
+        }
+        // TargetFrameworks may be inherited (e.g. from Directory.Build.props), which the project file parser
+        // does not see; the failed outer build still reports the evaluated value.
+        var evaluatedTargetFrameworks = results.Select(result => result.GetProperty("TargetFrameworks"))
+            .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        return evaluatedTargetFrameworks.Length > 1 ? _analyzer.Build(evaluatedTargetFrameworks, env) : results;
     }
 
     private void InitializeTargetFrameworks()

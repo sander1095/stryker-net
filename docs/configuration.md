@@ -176,6 +176,16 @@ Config file: `"target-framework": "netcoreapp3.1"`
 
 If the project targets multiple frameworks, this way you can specify the particular framework to build against. If you specify a non-existent target, Stryker will build the project against a random one (or the only one if so).
 
+### `no-build` &lt;`flag`&gt;
+
+Default: `false`  
+Command line: `--no-build`  
+Config file: `"no-build": true`
+
+Skips the initial build and uses the existing build output. Use this when the projects are already built, for example by a `dotnet build` step earlier in the same CI job. Stryker still compiles the mutated code itself.
+
+> **Note:** You are responsible for building the projects before running Stryker, with the same `configuration`, platform and `target-framework` that Stryker uses. Stryker stops when required build output is missing and logs a warning when the output looks older than the source files.
+
 ### `project-info.name` &lt;`string`&gt;
 
 Default: `null`  

@@ -279,6 +279,11 @@ public class StrykerOptions : IStrykerOptions
     /// </summary>
     public bool BreakOnInitialTestFailure { get; set; }
 
+    /// <summary>
+    /// Skip the initial build and use the existing build output of the projects.
+    /// </summary>
+    public bool NoBuild { get; set; }
+
     /// </summary>
     /// The test runner to use for executing tests
     /// <summary>

@@ -647,6 +647,16 @@ Options:";
     }
 
     [TestMethod]
+    public async Task ShouldSupplyNoBuildWhenPassed()
+    {
+        await _target.RunAsync(["--no-build"]);
+
+        _strykerRunnerMock.VerifyAll();
+
+        _inputs.NoBuildInput.SuppliedInput.ShouldBe(true);
+    }
+
+    [TestMethod]
     [DataRow("--target-framework", "net7.0")]
     public async Task ShouldSupplyTargetFrameworkWhenPassed(params string[] argName)
     {
