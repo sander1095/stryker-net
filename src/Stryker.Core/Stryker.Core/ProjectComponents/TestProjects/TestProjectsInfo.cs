@@ -88,5 +88,24 @@ public class TestProjectsInfo : ITestProjectsInfo
 
     public static string GetInjectionFilePath(IAnalyzerResult testProject, IAnalyzerResult sourceProject) => Path.Combine(testProject.GetAssemblyDirectoryPath(), sourceProject.GetAssemblyFileName());
 
+    /// <summary>
+    /// Backups that still exist before a run were left by a run that did not complete.
+    /// </summary>
+    public IReadOnlyList<string> GetLeftoverBackups(IAnalyzerResult sourceProject) =>
+        AnalyzerResults.Select(testProject => GetBackupName(GetInjectionFilePath(testProject, sourceProject)))
+            .Where(_fileSystem.File.Exists).ToList();
+
+    /// <summary>
+    /// Deletes leftover backups once a fresh build has replaced the output they were taken from, so they cannot
+    /// later overwrite the rebuilt assembly.
+    /// </summary>
+    public void DiscardLeftoverBackups(IAnalyzerResult sourceProject)
+    {
+        foreach (var backup in GetLeftoverBackups(sourceProject))
+        {
+            _fileSystem.File.Delete(backup);
+        }
+    }
+
     private static string GetBackupName(string injectionPath) => injectionPath + ".stryker-unchanged";
 }

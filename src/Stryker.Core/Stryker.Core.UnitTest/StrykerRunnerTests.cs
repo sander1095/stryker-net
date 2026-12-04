@@ -132,6 +132,7 @@ public class StrykerRunnerTests : TestBase
             .ReturnsAsync(new List<IMutationTestProcess>() { mutationTestProcessMock.Object });
 
         mutationTestProcessMock.Setup(x => x.FilterMutants());
+        mutationTestProcessMock.Setup(x => x.Restore());
         mutationTestProcessMock.SetupGet(x => x.Input).Returns(mutationTestInput);
 
         reporterFactoryMock.Setup(x => x.Create(It.IsAny<StrykerOptions>(), It.IsAny<IGitInfoProvider>())).Returns(reporterMock.Object);
@@ -148,6 +149,8 @@ public class StrykerRunnerTests : TestBase
         var result = target.RunMutationTestAsync(inputsMock.Object);
 
         result.Result.MutationScore.ShouldBe(double.NaN);
+
+        mutationTestProcessMock.Verify(x => x.Restore(), Times.Once);
 
         reporterMock.Verify(x => x.OnStartMutantTestRun(It.IsAny<IList<IMutant>>()), Times.Never);
         reporterMock.Verify(x => x.OnMutantTested(It.IsAny<IMutant>()), Times.Never);

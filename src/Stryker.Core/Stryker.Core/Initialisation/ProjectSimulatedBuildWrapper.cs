@@ -27,6 +27,7 @@ public class ProjectSimulatedBuildWrapper
     private string[] _targetFrameworks=[];
     private const string solutiondir = "SolutionDir";
     private const string NonExistentFileProperty = "NonExistentFile";
+    private const string CrossTargetingHookProperty = "CustomAfterMicrosoftCommonCrossTargetingTargets";
     private static readonly string CrossTargetingCompileTargets =
         Path.Combine(AppContext.BaseDirectory, "Initialisation", "Stryker.CrossTargeting.targets");
 
@@ -117,11 +118,6 @@ public class ProjectSimulatedBuildWrapper
             env.TargetsToBuild.Clear();
             env.TargetsToBuild.Add("Compile");
             env.GlobalProperties[NonExistentFileProperty] = Path.Combine("__NonExistentSubDir__", "__NonExistentFile__");
-            if (File.Exists(CrossTargetingCompileTargets))
-            {
-                // Lets the outer build of a multi-targeted project dispatch Compile to its inner builds in one process.
-                env.GlobalProperties["CustomAfterMicrosoftCommonCrossTargetingTargets"] = CrossTargetingCompileTargets;
-            }
         }
         if (!string.IsNullOrEmpty(_msBuildPath))
         {
@@ -151,13 +147,30 @@ public class ProjectSimulatedBuildWrapper
         {
             return results;
         }
-        // Safety net when the cross-targeting dispatch is unavailable: the outer build of a multi-targeted project
-        // then has no Compile target and fails, but still reports the evaluated TargetFrameworks (including values
-        // inherited from Directory.Build.props or set conditionally), used to schedule one inner build per framework.
+        // The outer build of a multi-targeted project has no Compile target, so it fails quickly. Its evaluated
+        // properties still tell which frameworks are targeted (including values inherited from
+        // Directory.Build.props or set conditionally) and whether the project uses the cross-targeting hook itself.
         var evaluatedTargetFrameworks = results.Select(result => result.GetProperty("TargetFrameworks"))
             .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?
             .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
-        return evaluatedTargetFrameworks.Length > 0 ? _analyzer.Build(evaluatedTargetFrameworks, env) : results;
+        if (evaluatedTargetFrameworks.Length == 0)
+        {
+            return results;
+        }
+        var projectUsesCrossTargetingHook = results.Any(result => !string.IsNullOrWhiteSpace(result.GetProperty(CrossTargetingHookProperty)));
+        if (!projectUsesCrossTargetingHook && File.Exists(CrossTargetingCompileTargets))
+        {
+            // Dispatch Compile to all inner builds from one MSBuild process, as Build does for Clean;Build.
+            env.GlobalProperties[CrossTargetingHookProperty] = CrossTargetingCompileTargets;
+            results = _analyzer.Build(env);
+            env.GlobalProperties.Remove(CrossTargetingHookProperty);
+            if (results.Any(result => result.Succeeded))
+            {
+                return results;
+            }
+        }
+        // Overriding the project's own hook would silently drop its customization: one process per framework instead.
+        return _analyzer.Build(evaluatedTargetFrameworks, env);
     }
 
     private void InitializeTargetFrameworks()

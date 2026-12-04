@@ -78,6 +78,10 @@ public class InitialisationProcess(
         {
             // ensure test projects are built
             projects.BuildTestProjects(_initialBuildProcess);
+            foreach (var project in projects.SourceProjectInfos)
+            {
+                (project.TestProjectsInfo as TestProjectsInfo)?.DiscardLeftoverBackups(project.AnalyzerResult);
+            }
         }
         // perform post build update (to capture some content files in C# project for example)
         foreach (var project in projects.SourceProjectInfos)
@@ -97,6 +101,13 @@ public class InitialisationProcess(
         foreach (var project in projects.SourceProjectInfos)
         {
             var sourceProject = project.AnalyzerResult;
+            if (project.TestProjectsInfo is TestProjectsInfo testProjectsInfo && testProjectsInfo.GetLeftoverBackups(sourceProject) is { Count: > 0 } leftovers)
+            {
+                // The test output may still contain a mutated assembly from that run.
+                throw new InputException(
+                    "The no-build option is set but a previous Stryker run did not complete, so the build output may contain a mutated assembly. Run Stryker once without no-build, or rebuild the projects and delete the leftover backup files.",
+                    $"Leftover backups:{Environment.NewLine}{string.Join(Environment.NewLine, leftovers)}");
+            }
             var requiredFiles = project.TestProjectsInfo.AnalyzerResults
                 .SelectMany(testProject => new[] { testProject.GetAssemblyPath(), TestProjectsInfo.GetInjectionFilePath(testProject, sourceProject) })
                 .Concat(sourceProject.References);

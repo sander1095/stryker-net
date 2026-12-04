@@ -359,6 +359,30 @@ public class InitialisationProcessTests : TestBase
     }
 
     [TestMethod]
+    public void BuildProjects_WithNoBuild_ShouldThrowWhenAPreviousRunLeftABackup()
+    {
+        var fileSystem = new MockFileSystem();
+        var sourceProject = TestHelper.SetupProjectAnalyzerResult(projectFilePath: "Project.csproj", references: []).Object;
+        var testProject = TestHelper.SetupProjectAnalyzerResult(projectFilePath: "Tests.Project.csproj",
+            references: ["xunit.core", "xunit.runner.visualstudio", "Microsoft.Testing.Platform"]).Object;
+        var project = new SourceProjectInfo(sourceProject,
+            new TestProjectsInfo(fileSystem) { TestProjects = [new TestProject(fileSystem, testProject)] });
+        var injectionPath = TestProjectsInfo.GetInjectionFilePath(testProject, sourceProject);
+        fileSystem.AddFile(testProject.GetAssemblyPath(), new MockFileData(string.Empty));
+        fileSystem.AddFile(injectionPath, new MockFileData(string.Empty));
+        fileSystem.AddFile(injectionPath + ".stryker-unchanged", new MockFileData(string.Empty));
+        var inputFileResolverMock = new Mock<IInputFileResolver>();
+        inputFileResolverMock.SetupGet(x => x.FileSystem).Returns(fileSystem);
+        var target = new InitialisationProcess(inputFileResolverMock.Object, new Mock<IInitialBuildProcess>(MockBehavior.Strict).Object,
+            Mock.Of<IInitialTestProcess>(), Mock.Of<ILogger<InitialisationProcess>>());
+
+        var exception = Should.Throw<InputException>(() =>
+            target.BuildProjects(new StrykerOptions { NoBuild = true }, new RelatedSourceProjectsInfo(null, [project])));
+
+        exception.Details.ShouldContain(injectionPath + ".stryker-unchanged");
+    }
+
+    [TestMethod]
     public void InitialisationProcess_ShouldCallNeededResolvers()
     {
         var inputFileResolverMock = new Mock<IInputFileResolver>(MockBehavior.Strict);

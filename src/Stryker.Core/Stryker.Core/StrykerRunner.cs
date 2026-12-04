@@ -108,6 +108,7 @@ public class StrykerRunner : IStrykerRunner
 
                 reporters.OnAllMutantsTested(rootComponent, combinedTestProjectsInfo);
                 _projectOrchestrator.Dispose();
+                RestoreAssemblies();
                 return new StrykerRunResult(options, rootComponent.GetMutationScore());
             }
 
@@ -125,11 +126,7 @@ public class StrykerRunner : IStrykerRunner
             // dispose and stop runners
             _projectOrchestrator.Dispose();
 
-            // Restore assemblies
-            foreach (var project in _mutationTestProcesses)
-            {
-                project.Restore();
-            }
+            RestoreAssemblies();
 
             reporters.OnAllMutantsTested(rootComponent, combinedTestProjectsInfo);
 
@@ -160,6 +157,16 @@ public class StrykerRunner : IStrykerRunner
 
             stopwatch.Stop();
             _logger.LogInformation("Time Elapsed {duration}", stopwatch.Elapsed);
+        }
+    }
+
+    // Must run on every completed run: a mutated assembly left in the test output would otherwise be picked up
+    // as the original by the next run when nothing rebuilds it (e.g. with no-build).
+    private void RestoreAssemblies()
+    {
+        foreach (var project in _mutationTestProcesses)
+        {
+            project.Restore();
         }
     }
 
