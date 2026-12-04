@@ -1,14 +1,18 @@
 <Project>
   <!--
-    Imported by Stryker's project analysis through CustomAfterMicrosoftCommonCrossTargetingTargets.
-    The outer (cross-targeting) build of a multi-targeted project has no Compile target, so dispatch
-    Compile to every inner build, the same way the Build target dispatches Build.
+    Imported by Stryker's project analysis through CustomAfterMicrosoftCommonCrossTargetingTargets, only for
+    multi-targeted projects that do not set that property themselves.
+    The outer (cross-targeting) build of a multi-targeted project has no Compile target, so dispatch Compile to every
+    inner build like DispatchToInnerBuilds does for Build. RemoveProperties keeps this hook out of the inner builds
+    and, through them, out of referenced projects that may rely on their own CustomAfterMicrosoftCommonCrossTargetingTargets.
   -->
-  <Target Name="Compile" DependsOnTargets="_StrykerSetInnerCompileTarget;DispatchToInnerBuilds" />
-
-  <Target Name="_StrykerSetInnerCompileTarget">
-    <PropertyGroup>
-      <InnerTargets>Compile</InnerTargets>
-    </PropertyGroup>
+  <Target Name="Compile" DependsOnTargets="_ComputeTargetFrameworkItems" Returns="@(InnerOutput)">
+    <MSBuild Projects="@(_InnerBuildProjects)"
+             Condition="'@(_InnerBuildProjects)' != '' "
+             Targets="Compile"
+             BuildInParallel="$(BuildInParallel)"
+             RemoveProperties="CustomAfterMicrosoftCommonCrossTargetingTargets">
+      <Output ItemName="InnerOutput" TaskParameter="TargetOutputs" />
+    </MSBuild>
   </Target>
 </Project>
