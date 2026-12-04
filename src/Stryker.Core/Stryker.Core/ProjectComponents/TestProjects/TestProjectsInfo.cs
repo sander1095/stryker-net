@@ -50,7 +50,9 @@ public class TestProjectsInfo : ITestProjectsInfo
             }
             try
             {
-                _fileSystem.File.Copy(backupFilePath, injectionPath, true);
+                // Move rather than copy: a backup left on disk would later overwrite a legitimately rebuilt
+                // assembly, because BackupOriginalAssembly keeps an existing backup (to survive crashed runs).
+                _fileSystem.File.Move(backupFilePath, injectionPath, true);
             }
             catch (IOException ex)
             {

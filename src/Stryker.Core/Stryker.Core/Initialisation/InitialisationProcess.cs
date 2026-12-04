@@ -122,7 +122,7 @@ public class InitialisationProcess(
 
         var distinctMissingFiles = missingFiles.Distinct().ToList();
         throw new InputException(
-            "The no-build option is set but the build output is missing. Build the projects first using the same configuration, platform and target framework, or remove the no-build option.",
+            "The no-build option is set but the build output is missing. Restore and build the projects first using the same configuration, platform and target framework, or remove the no-build option.",
             $"Missing files ({distinctMissingFiles.Count}):{Environment.NewLine}{string.Join(Environment.NewLine, distinctMissingFiles.Take(20))}");
     }
 

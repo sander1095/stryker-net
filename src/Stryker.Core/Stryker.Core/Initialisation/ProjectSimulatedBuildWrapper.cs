@@ -134,17 +134,9 @@ public class ProjectSimulatedBuildWrapper
         {
             return _analyzer.Build(_framework, env);
         }
-
-        // The Compile target only exists in the inner (per framework) build of a multi-targeted project,
-        // so schedule one inner build per framework instead of an outer build.
-        var projectFileTargetFrameworks = _analyzer.ProjectFile.TargetFrameworks;
         if (useLegacyTargets)
         {
             return _analyzer.Build(env);
-        }
-        if (projectFileTargetFrameworks.Length > 1)
-        {
-            return _analyzer.Build(projectFileTargetFrameworks, env);
         }
 
         var results = _analyzer.Build(env);
@@ -152,12 +144,13 @@ public class ProjectSimulatedBuildWrapper
         {
             return results;
         }
-        // TargetFrameworks may be inherited (e.g. from Directory.Build.props), which the project file parser
-        // does not see; the failed outer build still reports the evaluated value.
+        // The Compile target only exists in the inner (per framework) builds of a multi-targeted project, so the
+        // outer build fails. It still reports the evaluated TargetFrameworks (including values inherited from
+        // Directory.Build.props or set conditionally), which are used to schedule one inner build per framework.
         var evaluatedTargetFrameworks = results.Select(result => result.GetProperty("TargetFrameworks"))
             .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?
             .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
-        return evaluatedTargetFrameworks.Length > 1 ? _analyzer.Build(evaluatedTargetFrameworks, env) : results;
+        return evaluatedTargetFrameworks.Length > 0 ? _analyzer.Build(evaluatedTargetFrameworks, env) : results;
     }
 
     private void InitializeTargetFrameworks()

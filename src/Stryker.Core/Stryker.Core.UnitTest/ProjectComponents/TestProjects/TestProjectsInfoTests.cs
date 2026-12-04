@@ -168,7 +168,7 @@ public class TestProjectsInfoTests : TestBase
         var backupPath = injectionPath + ".stryker-unchanged";
 
         Mock.Get(file).Setup(f => f.Exists(backupPath)).Returns(true);
-        Mock.Get(file).Setup(f => f.Copy(backupPath, injectionPath, true));
+        Mock.Get(file).Setup(f => f.Move(backupPath, injectionPath, true));
 
         // Act
         testProjectsInfo.RestoreOriginalAssembly(sourceProjectAnalyzerResult);
@@ -251,7 +251,7 @@ public class TestProjectsInfoTests : TestBase
         var backupPath = injectionPath + ".stryker-unchanged";
 
         Mock.Get(file).Setup(f => f.Exists(backupPath)).Returns(true);
-        Mock.Get(file).Setup(f => f.Copy(backupPath, injectionPath, true)).Throws(new IOException("copy failed"));
+        Mock.Get(file).Setup(f => f.Move(backupPath, injectionPath, true)).Throws(new IOException("move failed"));
 
         // Act
         testProjectsInfo.RestoreOriginalAssembly(sourceProjectAnalyzerResult);
