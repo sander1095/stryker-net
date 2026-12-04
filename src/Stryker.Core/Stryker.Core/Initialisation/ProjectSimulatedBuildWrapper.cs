@@ -27,6 +27,8 @@ public class ProjectSimulatedBuildWrapper
     private string[] _targetFrameworks=[];
     private const string solutiondir = "SolutionDir";
     private const string NonExistentFileProperty = "NonExistentFile";
+    private static readonly string CrossTargetingCompileTargets =
+        Path.Combine(AppContext.BaseDirectory, "Initialisation", "Stryker.CrossTargeting.targets");
 
     public ProjectSimulatedBuildWrapper(IBuildalyzerProvider buildalyzerProvider,
         string projectFile,
@@ -115,6 +117,11 @@ public class ProjectSimulatedBuildWrapper
             env.TargetsToBuild.Clear();
             env.TargetsToBuild.Add("Compile");
             env.GlobalProperties[NonExistentFileProperty] = Path.Combine("__NonExistentSubDir__", "__NonExistentFile__");
+            if (File.Exists(CrossTargetingCompileTargets))
+            {
+                // Lets the outer build of a multi-targeted project dispatch Compile to its inner builds in one process.
+                env.GlobalProperties["CustomAfterMicrosoftCommonCrossTargetingTargets"] = CrossTargetingCompileTargets;
+            }
         }
         if (!string.IsNullOrEmpty(_msBuildPath))
         {
@@ -144,9 +151,9 @@ public class ProjectSimulatedBuildWrapper
         {
             return results;
         }
-        // The Compile target only exists in the inner (per framework) builds of a multi-targeted project, so the
-        // outer build fails. It still reports the evaluated TargetFrameworks (including values inherited from
-        // Directory.Build.props or set conditionally), which are used to schedule one inner build per framework.
+        // Safety net when the cross-targeting dispatch is unavailable: the outer build of a multi-targeted project
+        // then has no Compile target and fails, but still reports the evaluated TargetFrameworks (including values
+        // inherited from Directory.Build.props or set conditionally), used to schedule one inner build per framework.
         var evaluatedTargetFrameworks = results.Select(result => result.GetProperty("TargetFrameworks"))
             .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?
             .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];

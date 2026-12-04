@@ -96,6 +96,7 @@
 
   <ItemGroup>
     <None Remove="Stryker.Core.csproj.DotSettings" />
+    <None Update="Initialisation\Stryker.CrossTargeting.targets" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

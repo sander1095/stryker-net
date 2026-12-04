@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Imported by Stryker's project analysis through CustomAfterMicrosoftCommonCrossTargetingTargets.
+    The outer (cross-targeting) build of a multi-targeted project has no Compile target, so dispatch
+    Compile to every inner build, the same way the Build target dispatches Build.
+  -->
+  <Target Name="Compile" DependsOnTargets="_StrykerSetInnerCompileTarget;DispatchToInnerBuilds" />
+
+  <Target Name="_StrykerSetInnerCompileTarget">
+    <PropertyGroup>
+      <InnerTargets>Compile</InnerTargets>
+    </PropertyGroup>
+  </Target>
+</Project>
